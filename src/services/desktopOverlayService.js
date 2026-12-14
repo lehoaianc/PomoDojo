@@ -34,16 +34,20 @@ class DesktopOverlayService {
       this.broadcastChannel.postMessage({ isDimmed, opacity, durationSeconds });
     }
 
-    // 3. Electron Desktop App IPC (if running inside Electron wrapper)
-    if (window.electronAPI && typeof window.electronAPI.setScreenDimming === 'function') {
-      window.electronAPI.setScreenDimming({ isDimmed, opacity, durationSeconds });
-    } else if (window.ipcRenderer) {
-      window.ipcRenderer.send('set-screen-dimming', { isDimmed, opacity, durationSeconds });
-    }
+    // 3. Electron Desktop App IPC (no-op on Web)
+    try {
+      if (window.electronAPI && typeof window.electronAPI.setScreenDimming === 'function') {
+        window.electronAPI.setScreenDimming({ isDimmed, opacity, durationSeconds });
+      } else if (window.ipcRenderer && typeof window.ipcRenderer.send === 'function') {
+        window.ipcRenderer.send('set-screen-dimming', { isDimmed, opacity, durationSeconds });
+      }
 
-    // 4. Tauri Desktop App invoke (if running inside Tauri wrapper)
-    if (window.__TAURI__ && window.__TAURI__.invoke) {
-      window.__TAURI__.invoke('set_screen_dimming', { isDimmed, opacity, durationSeconds }).catch(() => {});
+      // 4. Tauri Desktop App invoke (no-op on Web)
+      if (window.__TAURI__ && typeof window.__TAURI__.invoke === 'function') {
+        Promise.resolve(window.__TAURI__.invoke('set_screen_dimming', { isDimmed, opacity, durationSeconds })).catch(() => {});
+      }
+    } catch (err) {
+      console.warn('Desktop overlay bridge unavailable:', err);
     }
   }
 }

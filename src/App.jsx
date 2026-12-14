@@ -11,6 +11,7 @@ import { MascotStreak } from './components/MascotStreak.jsx';
 import { FatigueAnalytics } from './components/FatigueAnalytics.jsx';
 import { PermissionModal } from './components/PermissionModal.jsx';
 import { loadMascotState, saveMascotState, syncMascotWithDeviceRealTime } from './utils/dataStore.js';
+import { WebPreviewNotice } from './components/WebPreviewNotice.jsx';
 import { desktopOverlayService } from './services/desktopOverlayService.js';
 import { audioEngine } from './utils/audioEngine.js';
 import { telemetryStore } from './utils/telemetryStore.js';
@@ -426,6 +427,8 @@ export default function App() {
         micStream={micStream}
         setMicStream={setMicStream}
       />
+
+      <WebPreviewNotice />
 
       {/* Pure Transparent Dark Dimming Overlay (Distance guard trigger) */}
       {isDimmed && (
